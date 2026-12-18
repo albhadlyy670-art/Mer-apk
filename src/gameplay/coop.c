@@ -6,6 +6,7 @@
 #include "game/creature.h"
 #include "game/gametypes.h"
 #include "nups2/ps2ctl.h"
+#include "platform/log.h"
 
 extern s32 Level;
 extern s32 VEHICLECONTROL;
@@ -97,6 +98,8 @@ static bool nw_coop_spawn(void)
         return false;
     }
     nw_coop_place(c);
+    nw_log_info(NW_LOG_GAME, "coop: player 2 in creature slot %d, character %d", NW_COOP_SLOT,
+                (int)p->obj.character);
     return true;
 }
 
@@ -192,6 +195,8 @@ void nw_coop_frame(void)
     if (!nw_coop_wanted_on || !nw_coop_have_input || !nw_coop_level_ok()) {
         if (c->used != 0) {
             RemoveCreature(c);
+            nw_log_info(NW_LOG_GAME, "coop: player 2 gone (level %d, vehicle %d, pad %d)", (int)Level,
+                        (int)VEHICLECONTROL, nw_coop_have_input ? 1 : 0);
         }
         nw_coop_live = false;
         nw_coop_away = 0;
@@ -245,6 +250,7 @@ void nw_coop_frame(void)
             if (++nw_coop_away >= NW_COOP_LEASH_FRAMES) {
                 nw_coop_place(c);
                 nw_coop_away = 0;
+                nw_log_debug(NW_LOG_GAME, "coop: player 2 leashed back to player 1");
             }
         } else {
             nw_coop_away = 0;
