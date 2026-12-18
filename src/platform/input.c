@@ -1,5 +1,6 @@
 #include "platform/input.h"
 
+#include "platform/netplay.h"
 #include "platform/prompts.h"
 #include "port/font3d.h"
 #include "port/nameentry.h"
@@ -331,6 +332,7 @@ void nw_input_poll(bool keyboard)
     nw_touch_apply(&in);
 #endif
     nw_input_prompts();
+    nw_netplay_input(&in); /* Wi-Fi LAN: merge guests' pads, or send ours to the host */
     nw_input_sent = in;
     nw_pad_set(&in);
     if (nw_input_pad) {

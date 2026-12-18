@@ -4,6 +4,7 @@ import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
 import android.content.ContentValues;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -16,10 +17,33 @@ import org.libsdl.app.SDLActivity;
 
 /* On every start, saves the log of earlier runs (including a crash) to Downloads/CrashWOC. */
 public class GameActivity extends SDLActivity {
+    private WifiManager.MulticastLock multicast;
+
     @Override
     protected void onCreate(Bundle state) {
         saveReports(); // before SDL loads the native library, so it works even if that crashes
         super.onCreate(state);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Android drops Wi-Fi broadcasts and multicast for an app that holds no lock,
+        // which would hide every game on the network from the lobby's scan.
+        if (multicast == null) {
+            WifiManager wifi = getSystemService(WifiManager.class);
+            if (wifi != null) {
+                multicast = wifi.createMulticastLock("nuworld-lan");
+                multicast.setReferenceCounted(false); // we take it once, not once per resume
+            }
+        }
+        if (multicast != null && !multicast.isHeld()) multicast.acquire();
+    }
+
+    @Override
+    protected void onPause() {
+        if (multicast != null && multicast.isHeld()) multicast.release();
+        super.onPause();
     }
 
     @Override

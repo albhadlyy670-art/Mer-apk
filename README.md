@@ -49,6 +49,7 @@ need your own copy of the game.
 - Remappable gamepad and keyboard, rumble, button prompts
 - Autosave next to 100 manual slots, readable saves, import from and export to PCSX2 memory cards
 - Air indicator, boss health, camera stability, longer time trial names, the loading minigame in the hub
+- Wi-Fi LAN multiplayer for phones on the same network: shared-Crash co-op and synchronized races
 
 ## Download
 
@@ -90,6 +91,33 @@ Changes are saved to `settings.toml`.
 
 > [!NOTE]
 > The settings menu is a debug menu. Proper in-game settings screens come with v1.0.
+
+## Wi-Fi LAN multiplayer
+
+Players on the same Wi-Fi network can join each other; nothing goes over the internet and there is no account or
+server. One phone hosts, the others join it.
+
+Open the menu (F1, or the **F1** button at the top of an Android screen), then **Multiplayer → Wi-Fi LAN**:
+
+| | |
+|---|---|
+| Your Wi-Fi IP | The address the other phones use when a scan does not find you |
+| Host Co-op | One Crash on the host's screen; the other phones are wireless pads |
+| Host Race | Every phone races its own Crash; the host picks the level and starts |
+| Scan for games | Lists the hosts announcing on this network |
+| Join | Connects to the host picked in the list, or to the IP typed in |
+
+**Co-op** merges the guests' pads into the host's: buttons together, triggers at the harder press, the stick that
+is pushed wins, and two opposite pushes cancel. The guests' own screens stay where they are, so co-op means
+everyone around the phone or tablet that is running the game.
+
+**Race** sends the host's level to every phone, waits for each one to load it, counts three seconds down together
+(the pads are held until zero), then shares progress and arrival times, shown in the panel's standings.
+
+Troubleshooting: everyone must be on the same Wi-Fi (not one phone on mobile data), guest mode needs UDP port
+`47821` open on the router's firewall, and a router with **client isolation** or a **guest network** hides the
+hosts from the scan - turn that off, or type the host's IP in by hand. Give a phone a name on the same panel so the
+other players recognize it (`[multiplayer] name` in `settings.toml`).
 
 ## Movement Beta
 

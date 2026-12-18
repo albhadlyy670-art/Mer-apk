@@ -8,6 +8,7 @@
 #include "app.h"
 #include "audio/nusound.h"
 #include "frontend/help.h"
+#include "frontend/multiplayer.h"
 #include "frontend/ui.h"
 #include "frontend/wizard.h"
 #include "gfx/gl.h"
@@ -15,6 +16,7 @@
 #include "platform/crash.h"
 #include "platform/discord.h"
 #include "platform/log.h"
+#include "platform/netplay.h"
 #include "platform/paths.h"
 #include "platform/platform.h"
 #include "platform/previewsync.h"
@@ -1294,6 +1296,9 @@ static int nw_boot(const char *data_dir, int hardware_speed, float aspect, NwPla
     }
     nw_debug_panel("Play", "Load Level", nw_boot_levels, NULL, false);
     nw_debug_panel("Play", "Play Cutscene", nw_boot_cutscenes, NULL, false);
+    nw_netplay_init();
+    nw_netplay_set_name(settings.player_name);
+    nw_debug_panel("Multiplayer", "Wi-Fi LAN", nw_multiplayer_panel, &settings, false);
     if (!nw_run_retail()) {
         nw_debug_action("Play", "Start Minigame", SDL_SCANCODE_UNKNOWN, nw_boot_minigame, NULL);
     }
@@ -1365,6 +1370,11 @@ static int nw_boot(const char *data_dir, int hardware_speed, float aspect, NwPla
         }
         NwPresenceSnap snap;
         nw_presence_poll(&snap);
+        nw_netplay_poll(SDL_GetTicks(), &snap);
+        int netplay_level;
+        if (nw_netplay_take_level_load(&netplay_level)) {
+            nw_level_load(netplay_level);
+        }
         if (snap.valid) {
             nw_settings_level_fog(&settings, snap.cutmovie == 0 ? -1 : snap.level, &fog_kept);
         }
@@ -1445,6 +1455,7 @@ static int nw_boot(const char *data_dir, int hardware_speed, float aspect, NwPla
 #endif
     }
     nw_discord_stop();
+    nw_netplay_shutdown();
     if (unsaved) {
         nw_boot_store(data_dir, &settings, fog_kept);
     }

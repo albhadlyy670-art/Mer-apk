@@ -220,6 +220,9 @@ add_library(nuworld_port STATIC
   src/hle/eefpu.c
   src/platform/clock.c
   src/platform/http.c
+  src/platform/lan.c
+  src/platform/netplay.c
+  src/platform/netplay_core.c
   src/platform/update.c
   src/port/stub.c
   src/port/funcmap.c
@@ -231,7 +234,8 @@ target_include_directories(nuworld_port PUBLIC src)
 target_compile_options(nuworld_port PRIVATE -Wall -Wextra)
 target_link_libraries(nuworld_port PUBLIC SDL3::SDL3)
 if(WIN32)
-  target_link_libraries(nuworld_port PUBLIC winhttp)
+  # lan.c: Winsock for Wi-Fi LAN multiplayer.
+  target_link_libraries(nuworld_port PUBLIC winhttp ws2_32)
 endif()
 
 set(NW_VFS_SOURCES
@@ -391,6 +395,11 @@ if(NUWORLD_TESTS)
   target_compile_options(nuworld_test_prompts PRIVATE -Wall -Wextra)
   target_link_libraries(nuworld_test_prompts PRIVATE nuworld_frontend)
   add_test(NAME prompts COMMAND nuworld_test_prompts)
+  add_executable(nuworld_test_netplay tests/c/test_netplay.c src/platform/netplay_core.c)
+  target_include_directories(nuworld_test_netplay PRIVATE src)
+  target_compile_options(nuworld_test_netplay PRIVATE -Wall -Wextra)
+  target_link_libraries(nuworld_test_netplay PRIVATE SDL3::SDL3)
+  add_test(NAME netplay COMMAND nuworld_test_netplay)
   add_executable(nuworld_test_update tests/c/test_update.c)
   target_compile_options(nuworld_test_update PRIVATE -Wall -Wextra)
   target_link_libraries(nuworld_test_update PRIVATE nuworld_port)

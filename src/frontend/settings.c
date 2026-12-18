@@ -221,6 +221,25 @@ static const char *nw_settings_gpu_format(const void *field, char *buf, int size
     return field;
 }
 
+static bool nw_settings_name_parse(const char *text, void *field)
+{
+    char *name = field;
+    size_t size = sizeof(((NwSettings *)0)->player_name);
+    if (SDL_strlen(text) >= size) {
+        return false;
+    }
+    SDL_memset(name, 0, size);
+    SDL_strlcpy(name, text, size);
+    return true;
+}
+
+static const char *nw_settings_name_format(const void *field, char *buf, int size)
+{
+    (void)buf;
+    (void)size;
+    return field;
+}
+
 static const char *const nw_settings_windows[NW_WINDOW_MODES] = { "windowed", "borderless", "fullscreen" };
 static const char *const nw_settings_vsyncs[NW_VSYNC_MODES] = { "off", "on", "adaptive" };
 static const char *const nw_settings_filters[NW_FILTERS] = { "retail", "nearest", "bilinear" };
@@ -404,6 +423,9 @@ static const NwSettingKey nw_settings_keys[] = {
     { .table = "input", .name = "prompts", .kind = NW_SETTING_ENUM, NW_FIELD(controls.prompts),
       .hi = NW_PROMPT_STYLES, .names = nw_control_prompt_keys,
       .help = "button prompts: auto (last device used), xbox, playstation, nintendo, deck or keyboard" },
+    { .table = "multiplayer", .name = "name", .kind = NW_SETTING_TEXT, NW_FIELD(player_name),
+      .parse = nw_settings_name_parse, .format = nw_settings_name_format,
+      .help = "your name on the Wi-Fi network; empty: the phone's or computer's name" },
     { .table = "pad", .name = "<button>", .kind = NW_SETTING_BINDS, NW_FIELD(controls.pad), .hi = NW_CONTROL_BUTTONS,
       .source = nw_controls_pad_source, .source_name = nw_controls_pad_name,
       .help = "gamepad buttons by position: south (cross), east, west, north, leftshoulder, "
@@ -448,6 +470,7 @@ void nw_settings_defaults(NwSettings *s)
     s->haze = false;
     SDL_zero(s->gpu);
     SDL_strlcpy(s->gpu, "auto", sizeof(s->gpu));
+    SDL_zero(s->player_name);
     nw_controls_defaults(&s->controls);
 }
 

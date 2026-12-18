@@ -63,6 +63,7 @@ typedef struct NwSettings {
     bool haze; 
     char gpu[NW_GPU_NAME];
     NwControls controls;
+    char player_name[32]; /* Wi-Fi LAN multiplayer name ([multiplayer] name) */
 } NwSettings;
 
 void nw_settings_defaults(NwSettings *s);
