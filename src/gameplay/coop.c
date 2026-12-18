@@ -13,8 +13,9 @@ extern s32 VEHICLECONTROL;
 extern s32 PLAYERCOUNT;
 extern struct nupad_s *Pad[];
 
-/* Distance player 2 may wander from player 1 before it is brought back (the
- * camera is the game's own, on player 1) and how long it may stay there. */
+/* Distance the other player's Crash may wander from this phone's before it is
+ * brought back (the camera is the game's own, on this phone's Crash) and how
+ * long it may stay there. */
 #define NW_COOP_LEASH 34.0f
 #define NW_COOP_LEASH_FRAMES 90
 /* Frames between spawns the level refused (a character whose model is missing). */
@@ -44,7 +45,7 @@ static struct creature_s *nw_coop_p2(void)
 }
 
 /* Two Crash only on foot in a level: the camera, the level's events and every
- * vehicle are player 1's. */
+ * vehicle belong to this phone's own Crash. */
 static bool nw_coop_level_ok(void)
 {
     struct creature_s *p = nw_coop_p1();
@@ -88,8 +89,9 @@ static void nw_coop_place(struct creature_s *c)
 static bool nw_coop_spawn(void)
 {
     struct creature_s *c = nw_coop_p2(), *p = nw_coop_p1();
-    /* The same character player 1 is: Crash, or Coco in her levels, so the
-     * model and its animation bank are the ones the level loaded. */
+    /* The same character this phone's player is: Crash, or Coco in her levels,
+     * so the model and its animation bank are the ones the level loaded. The
+     * level only loads one, so both players are that character. */
     if (AddCreature(p->obj.character, NW_COOP_SLOT, -1) == 0) {
         return false;
     }
@@ -98,7 +100,7 @@ static bool nw_coop_spawn(void)
         return false;
     }
     nw_coop_place(c);
-    nw_log_info(NW_LOG_GAME, "coop: player 2 in creature slot %d, character %d", NW_COOP_SLOT,
+    nw_log_info(NW_LOG_GAME, "coop: the other player in creature slot %d, character %d", NW_COOP_SLOT,
                 (int)p->obj.character);
     return true;
 }
@@ -195,7 +197,7 @@ void nw_coop_frame(void)
     if (!nw_coop_wanted_on || !nw_coop_have_input || !nw_coop_level_ok()) {
         if (c->used != 0) {
             RemoveCreature(c);
-            nw_log_info(NW_LOG_GAME, "coop: player 2 gone (level %d, vehicle %d, pad %d)", (int)Level,
+            nw_log_info(NW_LOG_GAME, "coop: the other player gone (level %d, vehicle %d, pad %d)", (int)Level,
                         (int)VEHICLECONTROL, nw_coop_have_input ? 1 : 0);
         }
         nw_coop_live = false;
@@ -250,7 +252,7 @@ void nw_coop_frame(void)
             if (++nw_coop_away >= NW_COOP_LEASH_FRAMES) {
                 nw_coop_place(c);
                 nw_coop_away = 0;
-                nw_log_debug(NW_LOG_GAME, "coop: player 2 leashed back to player 1");
+                nw_log_debug(NW_LOG_GAME, "coop: the other player leashed back");
             }
         } else {
             nw_coop_away = 0;

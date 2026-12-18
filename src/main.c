@@ -1371,6 +1371,7 @@ static int nw_boot(const char *data_dir, int hardware_speed, float aspect, NwPla
         NwPresenceSnap snap;
         nw_presence_poll(&snap);
         nw_netplay_poll(SDL_GetTicks(), &snap);
+        nw_netplay_coop_sync(nw_level_current()); /* co-op: guests load this level */
         int netplay_level;
         if (nw_netplay_take_level_load(&netplay_level)) {
             nw_level_load(netplay_level);

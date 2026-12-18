@@ -333,16 +333,22 @@ void nw_input_poll(bool keyboard)
     nw_touch_apply(&in);
 #endif
     nw_input_prompts();
-    /* Wi-Fi LAN co-op: the guests' pads are player 2's second Crash when the game
-     * has one, and player 1's when it does not (a vehicle, the hub). */
+    /* Wi-Fi LAN co-op, two screens: this phone's pad is this phone's Crash (the
+     * game's player, with the camera on it), and the other player's pad - the
+     * guests' on the host, the host's on a guest - is the second Crash in this
+     * phone's copy of the level. Where that second Crash cannot exist (the hub,
+     * a vehicle, a level the port does not play two-player) the other pad is
+     * merged into this phone's Crash instead, so that player still drives. */
     {
-        NwPadInput guest;
-        bool has_guest = nw_netplay_pad2(&guest);
-        nw_coop_want(has_guest && nw_netplay_coop_host());
-        nw_coop_set_input(has_guest ? &guest : NULL);
-        nw_netplay_set_merge(!(has_guest && nw_coop_running()));
+        NwPadInput other;
+        bool has_other = nw_netplay_other_pad(&other);
+        bool coop = has_other && nw_netplay_mode() == NW_NETPLAY_COOP &&
+                    nw_netplay_role() != NW_NETPLAY_OFF;
+        nw_coop_want(coop);
+        nw_coop_set_input(coop ? &other : NULL);
+        nw_netplay_set_merge(has_other && !nw_coop_running());
     }
-    nw_netplay_input(&in); /* the host merges the guests' pads, a guest sends ours */
+    nw_netplay_input(&in); /* the host sends its pad, a joined guest sends ours */
     nw_input_sent = in;
     nw_pad_set(&in);
     if (nw_input_pad) {

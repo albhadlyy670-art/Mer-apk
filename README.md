@@ -49,7 +49,7 @@ need your own copy of the game.
 - Remappable gamepad and keyboard, rumble, button prompts
 - Autosave next to 100 manual slots, readable saves, import from and export to PCSX2 memory cards
 - Air indicator, boss health, camera stability, longer time trial names, the loading minigame in the hub
-- Wi-Fi LAN multiplayer for phones on the same network: shared-Crash co-op and synchronized races
+- Wi-Fi LAN multiplayer for phones on the same network: two-screen co-op and synchronized races
 
 ## Download
 
@@ -102,20 +102,24 @@ Open the menu (F1, or the **F1** button at the top of an Android screen), then *
 | | |
 |---|---|
 | Your Wi-Fi IP | The address the other phones use when a scan does not find you |
-| Host Co-op | A second Crash beside the host's: every guest is player 2 |
+| Host Co-op | Two Crashes in the level: each phone plays its own, with its own camera |
 | Host Race | Every phone races its own Crash; the host picks the level and starts |
 | Scan for games | Lists the hosts announcing on this network |
 | Join | Connects to the host picked in the list, or to the IP typed in |
 
-**Co-op** puts a second Crash in the host's level, moved by the guests' pads: it runs, jumps, spins, breaks
-crates and takes hits with the game's own movement code, so both players play the same level at the same time.
-The camera stays the game's, on player 1, and player 2 is leashed: left behind or knocked out, it comes back at
-player 1 (its deaths cost nobody a life). Two Crash needs an on-foot level: in the hub and in the vehicles
-player 2's pad moves Crash 1 instead. On the guests' own phones the level stays paused in place: their screen
-shows where they are, and everything they play is on the host's.
+**Co-op** gives every phone its own screen: each phone runs the level, with its own camera on its own Crash, and
+the other player's Crash beside it, moved by the pad that came over the Wi-Fi. So both players see the action,
+run, jump, spin, break crates and take hits with the game's own movement code. The host picks the level, and the
+guests load it when they join or when the host changes level.
 
-Two guests share player 2: their pads are merged (buttons together, triggers at the harder press, the stick that
-is pushed wins, two opposite pushes cancel).
+The camera is the game's single camera and it follows the Crash in *your* hands, so nothing pans away from you:
+the other player's Crash is leashed to yours, and when it is left behind or knocked out it comes back beside you
+(its deaths cost nobody a life). On both screens the two Crashes are the level's character, Crash (or Coco in her
+levels): the game loads one. Co-op needs an on-foot level; in the hub and in the vehicles there is no second
+Crash and the guest's pad moves Crash 1 instead, so nobody is left out.
+
+More than one guest shares the second Crash: their pads are merged (buttons together, triggers at the harder
+press, the stick that is pushed wins, two opposite pushes cancel).
 
 **Race** sends the host's level to every phone, waits for each one to load it, counts three seconds down together
 (the pads are held until zero), then shares progress and arrival times, shown in the panel's standings.

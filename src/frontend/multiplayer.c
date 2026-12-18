@@ -131,16 +131,18 @@ void nw_multiplayer_panel(void *user)
             NwNetplayPlayer who[NW_NETPLAY_MAX_PLAYERS];
             int players = nw_netplay_players(who, NW_NETPLAY_MAX_PLAYERS);
             if (players > 1) {
-                nw_debug_text("Player 2: %s - their own Crash beside yours.", who[1].name);
+                nw_debug_text("Player 2: %s - their own phone, their own Crash, your level.", who[1].name);
                 if (nw_coop_running()) {
-                    nw_debug_text("Two Crash: both run, jump and spin; the camera follows you, and "
-                                  "player 2 is brought back when left behind or knocked out.");
+                    nw_debug_text("Two Crash: yours is the one the camera follows, theirs is the second "
+                                  "Crash beside you, moved by their phone. It stands up again beside you "
+                                  "when knocked out or left behind.");
                 } else {
                     nw_debug_text("Two Crash starts on foot in a level (not in the hub or a vehicle). "
                                   "Until then their pad moves your Crash.");
                 }
             } else {
-                nw_debug_text("Waiting for a player 2: they join Co-op from their lobby.");
+                nw_debug_text("Waiting for a player 2: they join Co-op from their lobby, and their phone "
+                              "loads this level.");
             }
         }
         if (nw_debug_button("Stop Hosting")) {
@@ -151,7 +153,9 @@ void nw_multiplayer_panel(void *user)
         if (nw_netplay_mode() == NW_NETPLAY_RACE) {
             nw_multiplayer_race();
         } else {
-            nw_debug_text("You are player 2: a second Crash on the host's screen, moved by this phone.");
+            nw_debug_text("You are player 2: %s runs this level on your phone too, and your Crash is "
+                          "the one your camera follows - the host's Crash rides along on their pad.",
+                          nw_netplay_other_name());
         }
         if (nw_debug_button("Leave")) {
             nw_netplay_leave();

@@ -1,10 +1,11 @@
 /* Wi-Fi LAN multiplayer (same network only, no internet). Main thread only.
  *
  * Two modes, because Wrath of Cortex is a single-player game with one Crash:
- *  - Co-op: the host phone runs the game; guests are wireless pads. Each
- *    guest streams its pad input to the host, which merges it into Crash's
- *    pad (buttons OR, sticks averaged when both move). Two players, one
- *    Crash, one screen (the host's).
+ *  - Co-op: every phone runs its own copy of the level, and every copy has two
+ *    Crash in it: the one the local player drives (the game's own player) and
+ *    the other player's, driven by the pad that arrived over the LAN. So each
+ *    player has their own screen, their own camera and their own Crash. The
+ *    host's copy keeps the players on one level.
  *  - Race: every phone runs its own copy. The host picks the level, all
  *    phones load it, and a shared countdown starts everyone together.
  *    Progress and finish times are shared over the LAN.
@@ -89,6 +90,10 @@ void nw_netplay_poll(uint64_t now_ms, const NwPresenceSnap *snap);
 /* A level to load (host's own race level, or a guest's on RACE_LOAD); true once. */
 bool nw_netplay_take_level_load(int *level);
 
+/* Host co-op only, every frame: keep the guests on this phone's level. Sends
+ * when the level changes, and again when a guest joins so they load it too. */
+void nw_netplay_coop_sync(int level);
+
 /* Host only: start a race on `level` (everyone loads it), or end it. */
 void nw_netplay_race_start(int level);
 void nw_netplay_race_end(void);
@@ -96,22 +101,28 @@ bool nw_netplay_race_holding(uint64_t now_ms); /* countdown: pad held neutral */
 int nw_netplay_race_countdown_ms(uint64_t now_ms); /* -1 when not counting down */
 
 bool nw_netplay_active(void);
-bool nw_netplay_guest_controller(void); /* guest in co-op: local pad stays neutral */
-/* Host of a co-op game: its guests are pads. */
+/* Host of a co-op game. */
 bool nw_netplay_coop_host(void);
-/* Host co-op: the guests' pads for player 2 (the second Crash), false when no
- * guest is pressing anything fresh. */
-bool nw_netplay_pad2(NwPadInput *out);
-/* false: the guests' pads are player 2's, so the host's own pad stays its own;
- * true: no player 2 (a vehicle, the hub), so they are merged into player 1. */
+/* The other player's pad, as this phone last heard it: the guests' pads on the
+ * host, the host's on a guest. False while nobody else is here (or their pad
+ * has gone quiet). Each phone runs its own copy of the level with its own
+ * camera on its own Crash, and this pad drives the other player's Crash in that
+ * copy. */
+bool nw_netplay_other_pad(NwPadInput *out);
+/* The other player's name ("" while nobody else is here). */
+const char *nw_netplay_other_name(void);
+/* true: the other player's pad is also merged into this phone's Crash (the old
+ * shared-Crash co-op, for when the second Crash cannot exist). */
 void nw_netplay_set_merge(bool merge);
-/* The input seam (platform/input.c): host co-op merges the guests' fresh pads,
- * a co-op guest streams its pad and plays nothing locally, and everyone waits
- * out a race countdown. No-op while no session runs. */
+/* The input seam (platform/input.c): the host sends its own pad to its guests,
+ * a joined guest sends its pad to the host, and everyone waits out a race
+ * countdown. The local pad always stays live: it is this phone's Crash. No-op
+ * while no session runs. */
 void nw_netplay_input(NwPadInput *in);
 /* Guest co-op: stream this frame's pad to the host. */
 void nw_netplay_send_input(const NwPadInput *in, uint64_t now_ms);
-/* Host co-op: merge fresh guest pads into the local one. */
+/* Host co-op fallback: merge fresh guest pads into the local one (only when the
+ * other player has no Crash of their own in this copy). */
 void nw_netplay_merge(NwPadInput *in, uint64_t now_ms);
 void nw_netplay_neutral(NwPadInput *in);
 
@@ -146,6 +157,7 @@ typedef enum NwNetplayType {
     NW_NETPLAY_RACE_END = 0x0D,
     NW_NETPLAY_LEAVE = 0x0E,
     NW_NETPLAY_HEARTBEAT = 0x0F,
+    NW_NETPLAY_COOP_LEVEL = 0x10,
 } NwNetplayType;
 
 /* Payload sizes, fixed per type. */
@@ -161,6 +173,7 @@ typedef enum NwNetplayType {
 #define NW_NETPLAY_RACE_START_SIZE 14 /* race u32, level i16, start_host u64 */
 #define NW_NETPLAY_RACE_PROGRESS_SIZE 15 /* race u32, level i16, gems u16, crystals u16, finished u8, elapsed u32 */
 #define NW_NETPLAY_RACE_END_SIZE 4   /* race u32 */
+#define NW_NETPLAY_COOP_LEVEL_SIZE 2 /* level i16 */
 #define NW_NETPLAY_HEARTBEAT_SIZE 11 /* mode u8, players u8, race level i16, race u8, race_id u32, \
                                        host level i16 */
 
