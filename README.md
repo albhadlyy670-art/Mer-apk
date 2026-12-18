@@ -102,14 +102,20 @@ Open the menu (F1, or the **F1** button at the top of an Android screen), then *
 | | |
 |---|---|
 | Your Wi-Fi IP | The address the other phones use when a scan does not find you |
-| Host Co-op | One Crash on the host's screen; the other phones are wireless pads |
+| Host Co-op | A second Crash beside the host's: every guest is player 2 |
 | Host Race | Every phone races its own Crash; the host picks the level and starts |
 | Scan for games | Lists the hosts announcing on this network |
 | Join | Connects to the host picked in the list, or to the IP typed in |
 
-**Co-op** merges the guests' pads into the host's: buttons together, triggers at the harder press, the stick that
-is pushed wins, and two opposite pushes cancel. The guests' own screens stay where they are, so co-op means
-everyone around the phone or tablet that is running the game.
+**Co-op** puts a second Crash in the host's level, moved by the guests' pads: it runs, jumps, spins, breaks
+crates and takes hits with the game's own movement code, so both players play the same level at the same time.
+The camera stays the game's, on player 1, and player 2 is leashed: left behind or knocked out, it comes back at
+player 1 (its deaths cost nobody a life). Two Crash needs an on-foot level: in the hub and in the vehicles
+player 2's pad moves Crash 1 instead. On the guests' own phones the level stays paused in place: their screen
+shows where they are, and everything they play is on the host's.
+
+Two guests share player 2: their pads are merged (buttons together, triggers at the harder press, the stick that
+is pushed wins, two opposite pushes cancel).
 
 **Race** sends the host's level to every phone, waits for each one to load it, counts three seconds down together
 (the pads are held until zero), then shares progress and arrival times, shown in the panel's standings.

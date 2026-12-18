@@ -103,6 +103,7 @@ static struct {
     uint64_t last_host_ms, last_scan_ms, last_announce_ms, last_ping_ms, last_progress_ms, last_join_req_ms,
         last_ip_ms, last_scan_request_ms, last_open_try_ms;
     bool tried_socket;
+    bool merge_guests; /* host co-op without a player 2: guests drive player 1 */
     int64_t offset;
     bool have_offset;
     uint64_t ping_sent;
@@ -622,6 +623,7 @@ void nw_netplay_init(void)
     nw_np.race_level = -1;
     nw_np.host_level = -1;
     nw_np.ping_ms = -1;
+    nw_np.merge_guests = true; /* until the game says a player 2 exists */
     nw_netplay_sanitize_name(nw_np.name, sizeof(nw_np.name), "Player");
     SDL_strlcpy(nw_np.status, "not connected", sizeof(nw_np.status));
 }
@@ -915,6 +917,40 @@ bool nw_netplay_guest_controller(void)
     return nw_np.role == NW_NETPLAY_GUEST && nw_np.mode == NW_NETPLAY_COOP && !nw_np.joining;
 }
 
+bool nw_netplay_coop_host(void)
+{
+    return nw_np.role == NW_NETPLAY_HOST && nw_np.mode == NW_NETPLAY_COOP;
+}
+
+bool nw_netplay_pad2(NwPadInput *out)
+{
+    if (!out || !nw_netplay_coop_host()) {
+        return false;
+    }
+    NwPadInput acc;
+    nw_netplay_neutral_pad(&acc);
+    bool any = false;
+    for (int i = 0; i < nw_np.ng; i++) {
+        if (!nw_np.guests[i].has_pad || nw_np.now - nw_np.guests[i].last_ms > NW_NETPLAY_TIMEOUT_MS) {
+            continue;
+        }
+        any = true;
+        /* A pad that stopped arriving lets go rather than sticking. */
+        if (nw_np.now - nw_np.guests[i].last_ms <= NW_NETPLAY_INPUT_FRESH_MS) {
+            nw_netplay_merge_pad(&acc, &nw_np.guests[i].pad, &acc);
+        }
+    }
+    if (any) {
+        *out = acc;
+    }
+    return any;
+}
+
+void nw_netplay_set_merge(bool merge)
+{
+    nw_np.merge_guests = merge;
+}
+
 void nw_netplay_input(NwPadInput *in)
 {
     if (!in || nw_np.role == NW_NETPLAY_OFF) {
@@ -951,7 +987,7 @@ void nw_netplay_send_input(const NwPadInput *in, uint64_t now_ms)
 
 void nw_netplay_merge(NwPadInput *in, uint64_t now_ms)
 {
-    if (!in || nw_np.role != NW_NETPLAY_HOST || nw_np.mode != NW_NETPLAY_COOP) {
+    if (!in || nw_np.role != NW_NETPLAY_HOST || nw_np.mode != NW_NETPLAY_COOP || !nw_np.merge_guests) {
         return;
     }
     for (int i = 0; i < nw_np.ng; i++) {

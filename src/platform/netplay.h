@@ -97,6 +97,14 @@ int nw_netplay_race_countdown_ms(uint64_t now_ms); /* -1 when not counting down 
 
 bool nw_netplay_active(void);
 bool nw_netplay_guest_controller(void); /* guest in co-op: local pad stays neutral */
+/* Host of a co-op game: its guests are pads. */
+bool nw_netplay_coop_host(void);
+/* Host co-op: the guests' pads for player 2 (the second Crash), false when no
+ * guest is pressing anything fresh. */
+bool nw_netplay_pad2(NwPadInput *out);
+/* false: the guests' pads are player 2's, so the host's own pad stays its own;
+ * true: no player 2 (a vehicle, the hub), so they are merged into player 1. */
+void nw_netplay_set_merge(bool merge);
 /* The input seam (platform/input.c): host co-op merges the guests' fresh pads,
  * a co-op guest streams its pad and plays nothing locally, and everyone waits
  * out a race countdown. No-op while no session runs. */

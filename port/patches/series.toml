@@ -34,6 +34,10 @@ name = "85-revision"
 reason = "The late revision (PAL v2.01, USA v1.01) beside PAL v1.03's code (NW_REV)."
 
 [[concern]]
+name = "90-coop"
+reason = "A second crash: creature slot 8 is the port's player 2 (src/gameplay/coop.c), moved by the port instead of the AI."
+
+[[concern]]
 name = "95-load-bounds"
 reason = "Loads bounded by their buffers, so a file from an overlay cannot run past them (NW_LOAD_*)."
 

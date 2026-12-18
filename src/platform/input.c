@@ -1,5 +1,6 @@
 #include "platform/input.h"
 
+#include "gameplay/coop.h"
 #include "platform/netplay.h"
 #include "platform/prompts.h"
 #include "port/font3d.h"
@@ -332,7 +333,16 @@ void nw_input_poll(bool keyboard)
     nw_touch_apply(&in);
 #endif
     nw_input_prompts();
-    nw_netplay_input(&in); /* Wi-Fi LAN: merge guests' pads, or send ours to the host */
+    /* Wi-Fi LAN co-op: the guests' pads are player 2's second Crash when the game
+     * has one, and player 1's when it does not (a vehicle, the hub). */
+    {
+        NwPadInput guest;
+        bool has_guest = nw_netplay_pad2(&guest);
+        nw_coop_want(has_guest && nw_netplay_coop_host());
+        nw_coop_set_input(has_guest ? &guest : NULL);
+        nw_netplay_set_merge(!(has_guest && nw_coop_running()));
+    }
+    nw_netplay_input(&in); /* the host merges the guests' pads, a guest sends ours */
     nw_input_sent = in;
     nw_pad_set(&in);
     if (nw_input_pad) {

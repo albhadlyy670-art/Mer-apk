@@ -5,6 +5,7 @@
 
 #include "frontend/debug.h"
 #include "frontend/settings.h"
+#include "gameplay/coop.h"
 #include "platform/netplay.h"
 #include "port/level.h"
 
@@ -69,7 +70,7 @@ void nw_multiplayer_panel(void *user)
     nw_debug_text("Status: %s", nw_netplay_status());
 
     if (role == NW_NETPLAY_OFF) {
-        if (nw_debug_button("Host Co-op (shared Crash)")) {
+        if (nw_debug_button("Host Co-op (two Crash)")) {
             nw_netplay_host(NW_NETPLAY_COOP);
         }
         if (nw_debug_button("Host Race (own Crash)")) {
@@ -127,7 +128,20 @@ void nw_multiplayer_panel(void *user)
             }
             nw_multiplayer_race();
         } else {
-            nw_debug_text("Guests are wireless pads: their buttons and sticks join yours on this screen.");
+            NwNetplayPlayer who[NW_NETPLAY_MAX_PLAYERS];
+            int players = nw_netplay_players(who, NW_NETPLAY_MAX_PLAYERS);
+            if (players > 1) {
+                nw_debug_text("Player 2: %s - their own Crash beside yours.", who[1].name);
+                if (nw_coop_running()) {
+                    nw_debug_text("Two Crash: both run, jump and spin; the camera follows you, and "
+                                  "player 2 is brought back when left behind or knocked out.");
+                } else {
+                    nw_debug_text("Two Crash starts on foot in a level (not in the hub or a vehicle). "
+                                  "Until then their pad moves your Crash.");
+                }
+            } else {
+                nw_debug_text("Waiting for a player 2: they join Co-op from their lobby.");
+            }
         }
         if (nw_debug_button("Stop Hosting")) {
             nw_netplay_leave();
@@ -137,7 +151,7 @@ void nw_multiplayer_panel(void *user)
         if (nw_netplay_mode() == NW_NETPLAY_RACE) {
             nw_multiplayer_race();
         } else {
-            nw_debug_text("This phone is a wireless pad for the host's screen.");
+            nw_debug_text("You are player 2: a second Crash on the host's screen, moved by this phone.");
         }
         if (nw_debug_button("Leave")) {
             nw_netplay_leave();
